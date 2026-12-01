@@ -98,7 +98,10 @@ export function GameShell({ session }: { session: Session }) {
   const photos = useMemo(() => Object.fromEntries(session.players.map((p) => [p.id, p.photo])), [session.players])
   return (
     <Photos.Provider value={photos}>
-      <Shell session={session} />
+      {/* data-tv: on a computer the whole game is scaled up to be read from the sofa (index.css) */}
+      <div data-tv className="contents">
+        <Shell session={session} />
+      </div>
     </Photos.Provider>
   )
 }

@@ -14,7 +14,10 @@ const TABS = [
  *  `base` is "" in single-phone mode, "/r/CODE" inside an online room. */
 export function TabBar({ base }: { base: string }) {
   return (
-    <nav aria-label="Navigation" className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+    <nav
+      aria-label="Navigation"
+      className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+    >
       <ul className="mx-auto flex max-w-md gap-1 rounded-[2rem] bg-card p-1.5 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.35),0_2px_6px_-2px_rgb(0_0_0/0.12)] ring-1 ring-border">
         {TABS.map(({ to, label, Icon }) => (
           <li key={label} className="flex-1">

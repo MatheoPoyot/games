@@ -21,7 +21,7 @@ export function Screen({ children, className }: { children: ReactNode; className
 export function BottomBar({ children }: { children: ReactNode }) {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-background via-background/95 to-transparent pt-6 pb-[max(env(safe-area-inset-bottom),1rem)]">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-2 px-4">{children}</div>
+      <div className="bottom-bar mx-auto flex w-full max-w-md flex-col gap-2 px-4">{children}</div>
     </div>
   )
 }

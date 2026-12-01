@@ -145,3 +145,21 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* TV mode: a game on a computer is often shown to the whole room (a laptop on the table, a TV).
+   Everything is sized in rem, so raising the root size scales every game screen at once. */
+@media (min-width: 1024px) {
+  html:has([data-tv]) {
+    font-size: 125%;
+  }
+  [data-tv] main,
+  [data-tv] .bottom-bar,
+  html:has([data-tv]) .bottom-bar {
+    max-width: 48rem;
+  }
+}
+@media (min-width: 1440px) {
+  html:has([data-tv]) {
+    font-size: 140%;
+  }
+}

@@ -1,6 +1,6 @@
 import { Copy, Crown, LogOut, Plus, QrCode, Share2, Smartphone, UserX, Users, WifiOff, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import type { Player } from '@shared/types.ts'
@@ -15,9 +15,15 @@ import { call, type Session, type useOnlineSession } from '@/lib/session'
 import { K, load, store, type Profile } from '@/lib/store'
 import { Ranking } from './GameShell'
 
+/** The profile is shown in several places at once on a computer (side panel, "Créer une salle"): keep them in sync. */
 export function useProfile() {
   const [p, setP] = useState<Profile>(() => load(K.profile, { name: '', color: Math.floor(Math.random() * 12) }))
-  return [p, (v: Profile) => (setP(v), store(K.profile, v))] as const
+  useEffect(() => {
+    const on = (e: Event) => setP((e as CustomEvent<Profile>).detail)
+    addEventListener('profile', on)
+    return () => removeEventListener('profile', on)
+  }, [])
+  return [p, (v: Profile) => (store(K.profile, v), dispatchEvent(new CustomEvent('profile', { detail: v })))] as const
 }
 
 /** "Salon" tab in single-phone mode: the players around this phone, or go online. */
@@ -62,9 +68,9 @@ export function LocalSalon({ session, setPlayers }: { session: Session; setPlaye
         </h2>
         <ul className="flex flex-wrap gap-2">
           {players.map((p) => (
-            <li key={p.id} className="flex items-center gap-2 rounded-full bg-muted py-1 pr-1 pl-1">
+            <li key={p.id} className="flex items-center gap-2 rounded-full bg-muted p-1">
               <PhotoPick label={`Photo de ${p.name}`} onPhoto={(photo) => setPlayers(players.map((x) => (x.id === p.id ? { ...x, photo } : x)))}>
-                <Avatar p={p} size={32} />
+                <Avatar p={p} size={40} />
               </PhotoPick>
               <span className="font-medium">{p.name}</span>
               <Button variant="ghost" size="icon-sm" className="rounded-full" aria-label={`Retirer ${p.name}`} onClick={() => setPlayers(players.filter((x) => x.id !== p.id))}>

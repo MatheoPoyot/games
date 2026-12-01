@@ -1,27 +1,42 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { Settings } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ProfileForm } from '@/components/ProfileForm'
-import { BottomBar, Screen } from '@/components/kit'
+import { Avatar, BottomBar, Screen } from '@/components/kit'
 import { TabBar } from '@/components/TabBar'
 import { TopBar } from '@/components/TopBar'
 import { Button } from '@/components/ui/button'
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer'
 import { useWakeLock } from '@/lib/device'
 import { useLocalSession, useOnlineSession, type Session } from '@/lib/session'
 import { GameShell } from './GameShell'
-import { Play } from './Play'
-import { ProfileTab } from './Profile'
+import { Play, useWide } from './Play'
+import { hasName, ProfileDrawer, ProfileTab } from './Profile'
 import { LocalSalon, OnlineSalon, useProfile } from './Salon'
 import { SettingsTab } from './Settings'
 
 type Tab = 'jouer' | 'salon' | 'profil' | 'reglages'
+type Pages = Record<Tab, (compact?: boolean) => ReactNode>
 function useTab(): Tab {
   const last = useLocation().pathname.split('/').filter(Boolean).at(-1)
   return last === 'salon' || last === 'profil' || last === 'reglages' ? last : 'jouer'
 }
 
-function Tabs({ base, pages }: { base: string; pages: Record<Tab, () => ReactNode> }) {
+function Tabs({ base, pages, session }: { base: string; pages: Pages; session: Session }) {
   const tab = useTab()
+  // on arrival, ask who you are (name + photo or colour) while no name is saved
+  const [ask, setAsk] = useState(() => !hasName())
+  const wide = useWide()
+  return (
+    <>
+      {wide ? <Dashboard pages={pages} onProfile={() => setAsk(true)} /> : <Phone base={base} pages={pages} tab={tab} />}
+      <ProfileDrawer session={session} open={ask} onOpenChange={setAsk} />
+    </>
+  )
+}
+
+function Phone({ base, pages, tab }: { base: string; pages: Pages; tab: Tab }) {
   return (
     // the Jouer tab is sized to one screen; other tabs keep room under the tab bar
     <Screen className={tab === 'jouer' ? 'pb-[calc(5.5rem+max(env(safe-area-inset-bottom),0.75rem))]' : 'pb-32'}>
@@ -42,6 +57,41 @@ function Tabs({ base, pages }: { base: string; pages: Record<Tab, () => ReactNod
   )
 }
 
+/** Computer (lg): no tabs, one screen. Games on the left, salon and profile in a side column, settings in a drawer. */
+function Dashboard({ pages, onProfile }: { pages: Pages; onProfile(): void }) {
+  const [settings, setSettings] = useState(false)
+  const [profile] = useProfile()
+  return (
+    <main className="mx-auto grid h-dvh w-full max-w-[120rem] grid-cols-[minmax(0,1fr)_19rem] gap-6 p-6 xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-10 xl:p-8">
+      <div className="min-h-0">{pages.jouer()}</div>
+      {/* the side column scrolls on its own; padding keeps focus rings and borders from being clipped */}
+      <aside className="-m-2 flex min-h-0 flex-col gap-6 overflow-y-auto p-2 [scrollbar-width:thin] [&_h1]:text-2xl">
+        <div className="flex items-center justify-between">
+          <span className="font-display text-2xl font-black text-primary">Games</span>
+          <span className="flex items-center gap-2">
+            <button onClick={onProfile} aria-label="Modifier mon profil" className="rounded-full transition-transform hover:scale-105 active:scale-95">
+              <Avatar p={{ ...profile, name: profile.name.trim() || '?' }} size={48} />
+            </button>
+            <Button variant="secondary" size="icon-lg" aria-label="Réglages" onClick={() => setSettings(true)}>
+              <Settings />
+            </Button>
+          </span>
+        </div>
+        {pages.salon()}
+        {pages.profil(true)}
+      </aside>
+      <Drawer open={settings} onOpenChange={setSettings}>
+        <DrawerContent>
+          <div className="mx-auto flex w-full max-w-md flex-col gap-8 px-4 pt-4 pb-6">
+            <DrawerTitle className="sr-only">Réglages</DrawerTitle>
+            {pages.reglages()}
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </main>
+  )
+}
+
 /** Single-phone mode: "/", "/salon", "/profil", "/reglages". */
 export function LocalApp() {
   const { session, setPlayers, resetTotals } = useLocalSession()
@@ -49,10 +99,11 @@ export function LocalApp() {
   return (
     <Tabs
       base=""
+      session={session}
       pages={{
         jouer: () => <Play session={session} count={session.players.length} salon="/salon" />,
         salon: () => <LocalSalon session={session} setPlayers={setPlayers} />,
-        profil: () => <ProfileTab session={session} onReset={resetTotals} />,
+        profil: (compact) => <ProfileTab session={session} onReset={resetTotals} compact={compact} />,
         reglages: () => <SettingsTab />,
       }}
     />
@@ -110,14 +161,13 @@ export function OnlineApp() {
   return (
     <Tabs
       base={base}
+      session={session}
       pages={{
         jouer: () => (
-          <>
-            <Play session={session} count={count} salon={`${base}/salon`} note={session.isHost ? undefined : `${host?.name ?? 'L’hôte'} choisit…`} />
-          </>
+          <Play session={session} count={count} salon={`${base}/salon`} note={session.isHost ? undefined : `${host?.name ?? 'L’hôte'} choisit…`} />
         ),
         salon: () => <OnlineSalon o={o} session={session} code={code} />,
-        profil: () => <ProfileTab session={session} />,
+        profil: (compact) => <ProfileTab session={session} compact={compact} />,
         reglages: () => <SettingsTab />,
       }}
     />

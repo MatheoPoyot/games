@@ -1,4 +1,5 @@
 import { Camera, Check, Trash2 } from 'lucide-react'
+import { useId } from 'react'
 import { COLORS } from '@/lib/colors'
 import type { Profile } from '@/lib/store'
 import { cn } from '@/lib/utils'
@@ -10,6 +11,7 @@ import { Label } from './ui/label'
 
 export function ProfileForm({ value, onChange, onSubmit }: { value: Profile; onChange(p: Profile): void; onSubmit?(): void }) {
   const shown = { ...value, name: value.name.trim() || '?' }
+  const id = useId()
   return (
     <form
       className="flex flex-col gap-5"
@@ -26,9 +28,9 @@ export function ProfileForm({ value, onChange, onSubmit }: { value: Profile; onC
           </span>
         </PhotoPick>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <Label htmlFor="pname" className="text-base">Ton prénom</Label>
+          <Label htmlFor={id} className="text-base">Ton prénom</Label>
           <Input
-            id="pname"
+            id={id}
             autoFocus
             autoComplete="given-name"
             maxLength={20}

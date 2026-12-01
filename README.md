@@ -13,7 +13,7 @@ En ligne sur [games.matheopoyot.fr](https://games.matheopoyot.fr).
 - **Sécurité.** Audit puis durcissement : limites par adresse IP, validation de toutes les entrées, CSP et en-têtes de sécurité, photos de profil vérifiées.
 - **Contenu.** Environ 2 700 questions écrites pour l’occasion, tirées sans répétition dans la soirée, avec des packs perso partageables par code.
 - **Illustrations 3D maison.** Objets et cartes du Loup-Garou modélisés et rendus par script dans Blender ([`assets/tiles/tiles.py`](assets/tiles/tiles.py), [`assets/loup/cards.py`](assets/loup/cards.py)).
-- **Interface mobile first.** Onglets, carrousel animé avec Motion, thèmes clair et sombre automatiques, onglet Jouer conçu pour tenir sur un écran sans défiler.
+- **Interface mobile first, et ordinateur.** Sur téléphone : onglets, carrousel animé avec Motion, onglet Jouer conçu pour tenir sur un écran sans défiler. Sur ordinateur : un tableau de bord sur un seul écran, et un « mode TV » qui agrandit les parties pour un écran partagé. Thèmes clair et sombre automatiques.
 - **69 tests** (`node --test`) : un scénario par jeu, un bot qui vérifie qu’aucune partie ne peut rester bloquée, des tests de sécurité et des parties en ligne de bout en bout.
 
 ![Les illustrations 3D, une par jeu](docs/illustrations.png)

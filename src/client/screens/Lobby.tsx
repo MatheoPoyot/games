@@ -111,12 +111,12 @@ function PackPicker({ meta, packId, setPackId, only, setOnly }: { meta: GameMeta
         </div>
       )}
       <div className="flex gap-2">
-        <Input aria-label="Code d’un pack" placeholder="Code d’un pack d’un ami" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className="h-11 uppercase" maxLength={6} />
+        <Input aria-label="Code d’un pack" placeholder="Code d’un pack" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className="h-11 uppercase placeholder:normal-case" maxLength={6} />
         <Button variant="secondary" size="lg" className="h-11" onClick={add} disabled={code.trim().length < 6}>
           Ajouter
         </Button>
       </div>
-      <Link to="/packs" className="text-sm text-primary underline-offset-4 hover:underline">
+      <Link to="/packs" className="inline-flex min-h-11 items-center self-start text-sm text-primary underline-offset-4 hover:underline">
         Créer ou modifier mes packs
       </Link>
     </div>
