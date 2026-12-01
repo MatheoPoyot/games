@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Taste-skill palettes: "sky-sand" (light) and "plum-black-pink" (dark), type Bricolage Grotesque /
+   Figtree. Cards are white on the sky ground; colour comes from the games themselves.
+   lib/theme.ts sets data-theme from the setting or the OS. */
+:root {
+  color-scheme: light;
+  --radius: 1rem;
+  --background: #cbe4f2;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #b0298f;
+  --primary-foreground: #ffffff;
+  --secondary: color-mix(in oklab, #0a0a0a 8%, #ffffff);
+  --secondary-foreground: #0a0a0a;
+  --muted: color-mix(in oklab, #0a0a0a 5%, #ffffff);
+  --muted-foreground: #44606e;
+  --accent: #b0298f;
+  --accent-foreground: #ffffff;
+  --destructive: #b3261e;
+  --border: color-mix(in oklab, #0a0a0a 14%, transparent);
+  --input: color-mix(in oklab, #0a0a0a 20%, transparent);
+  --ring: #b0298f;
+  --success: #1f7a45;
+  --card-glow: 0.45;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0d060b;
+  --foreground: #ffffff;
+  --card: #1b0e17;
+  --card-foreground: #ffffff;
+  --popover: #1b0e17;
+  --popover-foreground: #ffffff;
+  --primary: #ff488b;
+  --primary-foreground: #0d060b;
+  --secondary: color-mix(in oklab, #ffffff 10%, #1b0e17);
+  --secondary-foreground: #ffffff;
+  --muted: color-mix(in oklab, #ffffff 6%, #1b0e17);
+  --muted-foreground: #9a8f97;
+  --accent: #ff488b;
+  --accent-foreground: #0d060b;
+  --destructive: #ff8a80;
+  --border: color-mix(in oklab, #ffffff 14%, transparent);
+  --input: color-mix(in oklab, #ffffff 22%, transparent);
+  --ring: #ff488b;
+  --success: #7fd3a2;
+  --card-glow: 0.28;
+}
+
+@theme inline {
+  --font-sans: "Figtree", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  /* the pairing loads 400-600: heavier classes cap at 600 */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+  /* One radius per role (Impeccable: consistent scale, pills only for small controls):
+     md = inputs/small controls, xl/2xl = buttons and list rows, 3xl = surfaces/cards, hero = game card. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-hero: 28px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground;
+    overscroll-behavior: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply font-sans antialiased;
+    min-height: 100dvh;
+  }
+  button,
+  a,
+  [role="button"],
+  input,
+  label {
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+  html {
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+    scrollbar-color: var(--border) transparent;
+  }
+  /* inputs draw their own ring; everything else clickable gets one clear outline */
+  :where(a, button, [role='button'], [role='tab'], summary):focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    letter-spacing: -0.03em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

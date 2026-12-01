@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+*.log
+.taste-skill
+.claude/
+skills-lock.json
+tsconfig.tsbuildinfo
+*.blend1
