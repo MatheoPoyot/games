@@ -8,9 +8,9 @@ export const CAMP_COLOR = { village: '#4ADE80', loups: '#F87171' }
  * Flat card with a CSS flip, face = the Blender thumbnail. Used where many cards show at once (selection grid,
  * end of game) or as the placeholder of the 3D card while it loads. `role` null shows the back only.
  */
-export function RoleCard({ role, flipped = true, size = 'md', onClick, label }: { role: RoleId | null; flipped?: boolean; size?: 'sm' | 'md' | 'lg'; onClick?(): void; label?: string }) {
+export function RoleCard({ role, flipped = true, size = 'md', onClick, label }: { role: RoleId | null; flipped?: boolean; size?: 'sm' | 'md' | 'lg' | 'fill'; onClick?(): void; label?: string }) {
   const r = role ? ROLE[role] : null
-  const w = { sm: 'w-20', md: 'w-36', lg: 'w-56' }[size]
+  const w = { sm: 'w-20', md: 'w-36', lg: 'w-56', fill: 'w-full' }[size]
   const face = 'absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-2xl border-2 p-2 text-center [backface-visibility:hidden]'
   const Tag = onClick ? 'button' : 'div'
   return (

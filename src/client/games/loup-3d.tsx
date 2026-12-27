@@ -73,8 +73,7 @@ export function Card3D({ role, flipped = true, intro = false, className, onClick
     return () => window.removeEventListener('deviceorientation', h)
   }, [])
   const camp = role === 'capitaine' ? 'village' : ROLE[role].camp
-  const fallback = <RoleCard role={role === 'capitaine' ? null : role} flipped={flipped} size="lg" />
-  if (!WEBGL) return <div onClick={onClick}>{fallback}</div>
+  const fallback = <RoleCard role={role === 'capitaine' ? null : role} flipped={flipped} size="fill" />
   return (
     <div
       role={onClick ? 'button' : 'img'}
@@ -92,6 +91,7 @@ export function Card3D({ role, flipped = true, intro = false, className, onClick
     >
       {/* no 3D (old phone, lost network): the flat card stays, the game goes on */}
       {!ready && <div className="absolute inset-0 flex justify-center">{fallback}</div>}
+      {WEBGL && (
       <Crash fallback={null}>
       <Canvas camera={{ position: [0, 0, 9], fov: 25 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }} style={{ position: 'absolute', inset: 0 }}>
         <ambientLight intensity={0.45} />
@@ -104,6 +104,7 @@ export function Card3D({ role, flipped = true, intro = false, className, onClick
         </Suspense>
       </Canvas>
       </Crash>
+      )}
     </div>
   )
 }
