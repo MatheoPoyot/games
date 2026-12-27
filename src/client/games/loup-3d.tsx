@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Group } from 'three'
 import { ROLE, type RoleId } from '@shared/content/loup.ts'
+import { Crash } from '@/components/Crash'
 import { cn } from '@/lib/utils'
 import { RoleCard } from './loup-card'
 
@@ -89,7 +90,9 @@ export function Card3D({ role, flipped = true, intro = false, className, onClick
       }}
       onPointerLeave={() => (tilt.current = { x: 0, y: 0 })}
     >
+      {/* no 3D (old phone, lost network): the flat card stays, the game goes on */}
       {!ready && <div className="absolute inset-0 flex justify-center">{fallback}</div>}
+      <Crash fallback={null}>
       <Canvas camera={{ position: [0, 0, 9], fov: 25 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }} style={{ position: 'absolute', inset: 0 }}>
         <ambientLight intensity={0.45} />
         <directionalLight position={[-3, 4, 5]} intensity={2.2} color="#ffe2c4" />
@@ -100,6 +103,7 @@ export function Card3D({ role, flipped = true, intro = false, className, onClick
           <Model role={role} flipped={flipped} intro={intro} tilt={tilt} onReady={onReady} />
         </Suspense>
       </Canvas>
+      </Crash>
     </div>
   )
 }

@@ -188,7 +188,7 @@ export function Gain({ n }: { n: number }) {
       initial={{ scale: 0, rotate: -20 }}
       animate={{ scale: 1, rotate: 0 }}
       transition={{ type: 'spring', stiffness: 500, damping: 14, delay: 0.15 }}
-      className="inline-block rounded-full bg-success/20 px-2 py-0.5 font-display text-sm font-black text-success"
+      className="inline-block shrink-0 whitespace-nowrap rounded-full bg-success/20 px-2 py-0.5 font-display text-sm font-black text-success"
     >
       +{n}
     </motion.span>

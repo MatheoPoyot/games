@@ -439,7 +439,7 @@ function PhaseView(p: P & { mine?: Mine; all?: H; mjDevice: boolean }) {
               .map((x, i) => (
                 <div key={x.id} className="flex flex-col items-center gap-1">
                   <Flip delay={i * 150} role={s.reveal![x.id]} />
-                  <span className={cn('truncate text-sm font-semibold', !s.alive.includes(x.id) && 'text-muted-foreground line-through')}>{x.name}</span>
+                  <span className={cn('max-w-full truncate text-sm font-semibold', !s.alive.includes(x.id) && 'text-muted-foreground line-through')}>{x.name}</span>
                 </div>
               ))}
           </div>
@@ -594,9 +594,9 @@ function StepUI({ step, s, self, view, act, player, mj }: { step: StepId; s: S; 
                   onClick={() => act({ t: 'wolf', target: x.id })}
                   className={cn('flex min-h-14 flex-col items-start gap-1 rounded-2xl border-2 bg-card px-3 py-2 text-left', votes[self] === x.id ? 'border-destructive bg-destructive/15' : 'border-transparent')}
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="flex w-full min-w-0 items-center gap-2">
                     <Avatar p={x} size={28} />
-                    <span className="truncate font-medium">{x.name}</span>
+                    <span className="min-w-0 truncate font-medium">{x.name}</span>
                   </span>
                   {by.length > 0 && <span className="text-xs text-destructive">🐺 {by.map((w) => player(w).name).join(', ')}</span>}
                 </button>
@@ -665,7 +665,7 @@ function Village({ s, all, player }: { s: S; all?: H; player: P['player'] }) {
           return (
             <li key={id} className={cn('flex items-center gap-2 rounded-2xl bg-card px-3 py-2', dead[id] && 'opacity-50')}>
               <Avatar p={p} size={28} off={!!dead[id]} crown={s.captain === id && s.alive.includes(id)} />
-              <span className={cn('flex-1 truncate font-medium', dead[id] && 'line-through')}>{p.name}</span>
+              <span className={cn('min-w-0 flex-1 truncate font-medium', dead[id] && 'line-through')}>{p.name}</span>
               {role && (
                 <span title={ROLE[role].name} aria-label={ROLE[role].name}>
                   {ROLE[role].emoji}

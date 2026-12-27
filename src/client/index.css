@@ -102,6 +102,7 @@
   }
   body {
     @apply font-sans antialiased;
+    overflow-wrap: anywhere; /* a long name without spaces never widens the page */
     min-height: 100dvh;
   }
   button,

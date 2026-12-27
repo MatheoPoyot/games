@@ -23,7 +23,7 @@ function Word({ word, color }: { word: string | null; color: string }) {
 
 function RoleTag({ role }: { role: Role }) {
   return (
-    <span className={cn('rounded-full px-3 py-1 text-sm font-semibold', role === 'civil' ? 'bg-muted' : 'bg-destructive/20')}>{ROLE[role]}</span>
+    <span className={cn('shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold', role === 'civil' ? 'bg-muted' : 'bg-destructive/20')}>{ROLE[role]}</span>
   )
 }
 
@@ -84,7 +84,9 @@ function Clues({ s, player, targets = [], value, onChange }: P & { targets?: Pla
         const content = (
           <>
             <span className="w-5 shrink-0 text-center font-display font-black text-muted-foreground">{out ? '×' : i + 1}</span>
-            <PlayerTag p={player(id)} />
+            <span className="flex max-w-1/2 min-w-0">
+              <PlayerTag p={player(id)} />
+            </span>
             <span className="min-w-0 flex-1 text-right font-semibold break-words">
               {clues.map((c) => c.text).join(' · ') || (speaking === id && <span className="font-normal text-muted-foreground">écrit…</span>)}
             </span>
@@ -279,7 +281,7 @@ export default function Intrus(props: P) {
           {(['civil', 'intrus'] as const).map((r) => (
             <div key={r} className="rounded-2xl bg-muted/60 p-3">
               <p className="text-sm text-muted-foreground">{r === 'civil' ? 'Mot des civils' : 'Mot de l’intrus'}</p>
-              <p className="font-display text-xl font-black break-words">{s.words?.[r]}</p>
+              <p className="font-display text-lg font-black hyphens-auto">{s.words?.[r]}</p>
             </div>
           ))}
         </div>

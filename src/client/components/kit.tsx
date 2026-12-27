@@ -52,7 +52,7 @@ export function Avatar({ p, size = 40, off, crown, className }: { p: Pick<Player
 
 export function PlayerTag({ p, off, crown, extra }: { p: Pick<Player, 'name' | 'color'> & { id?: string; photo?: string }; off?: boolean; crown?: boolean; extra?: ReactNode }) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-2">
+    <span className="inline-flex max-w-full min-w-0 items-center gap-2">
       <Avatar p={p} size={28} off={off} crown={crown} />
       <span className={cn('truncate font-medium', off && 'text-muted-foreground')}>{p.name}</span>
       {extra}

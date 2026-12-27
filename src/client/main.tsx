@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { Crash } from '@/components/Crash'
 import { Toaster } from '@/components/ui/sonner'
 import { applyTheme } from '@/lib/theme'
 import { LocalApp, OnlineApp } from './screens/App'
@@ -12,6 +13,7 @@ applyTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <Crash>
     <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <Routes>
@@ -21,6 +23,7 @@ createRoot(document.getElementById('root')!).render(
       </Routes>
     </BrowserRouter>
     </MotionConfig>
+    </Crash>
     <Toaster position="top-center" richColors />
   </StrictMode>,
 )

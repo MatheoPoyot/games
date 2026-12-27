@@ -5,7 +5,7 @@ import path from 'node:path'
 import { Server, type Socket } from 'socket.io'
 import { apply, clean, fail, GameError } from '../shared/engine.ts'
 import { loadGame } from '../shared/games/index.ts'
-import { META, type GameMeta } from '../shared/games/meta.ts'
+import { GAMES, META, type GameMeta } from '../shared/games/meta.ts'
 import { cleanSegments } from '../shared/games/roue.ts'
 import type { Action, BaseState, GameDef } from '../shared/types.ts'
 import { db, initDb } from './db.ts'
@@ -16,8 +16,9 @@ import { cleanup, flushAll, loadAll, MAX_ROOMS, newCode, rooms, save, VERSION, v
 /** How long an offline host keeps the role before another player may take it. */
 const HOST_GRACE = Number(process.env.HOST_GRACE_MS ?? 45_000)
 const CSP =
-  "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; " +
-  "img-src 'self' data: blob:; connect-src 'self' ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  // wasm + blob: the 3D cards' decoder (Loup-Garou)
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; " +
+  "img-src 'self' data: blob:; connect-src 'self' blob: ws: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 
 const app = express()
 app.set('trust proxy', 1)
@@ -36,8 +37,11 @@ app.get('/api/avatar/:code/:pid', (req, res) => {
 })
 
 const dist = path.resolve(import.meta.dirname, '../../dist')
-app.use(express.static(dist, { maxAge: '1h' }))
-app.get('/{*any}', (_req, res) => res.sendFile(path.join(dist, 'index.html')))
+// Hashed files never change. A missing one is a 404, not the page: an old tab must notice it is out of date.
+app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '1y', immutable: true }), (_req, res) => void res.status(404).end())
+app.use(express.static(dist, { maxAge: '1h', index: false }))
+// The page itself is always revalidated, so nobody keeps running the version before a deploy.
+app.get('/{*any}', (_req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(dist, 'index.html'), { cacheControl: false }))
 // Malformed or oversized requests: a short JSON answer, never a stack trace.
 app.use((err: { status?: number }, _req: Request, res: Response, _next: NextFunction) => {
   const status = Number.isInteger(err?.status) ? err.status! : 500
@@ -332,6 +336,8 @@ io.on('connection', (s) => {
 
 export async function start(port = Number(process.env.PORT ?? 3000)) {
   await initDb()
+  // Now rather than on first use: a deploy may replace the files while this process still runs.
+  await Promise.all(GAMES.map((g) => loadGame(g.id)))
   await loadAll()
   for (const r of rooms.values()) if (r.game) arm(r, await loadGame(r.game.id).catch(() => undefined))
   setInterval(cleanup, 600_000).unref()

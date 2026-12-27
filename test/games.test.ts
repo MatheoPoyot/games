@@ -323,7 +323,7 @@ test('stale "next" taps are rejected', async () => {
 /** Bot: only "force" (host skips waiting) and "next" must always reach the end. */
 async function autoplay(id: string, opts: Record<string, unknown>, players = P) {
   const g = await play(id, opts, players)
-  for (let i = 0; i < 500 && !g.s.done; i++) {
+  for (let i = 0; i < 2000 && !g.s.done; i++) {
     const pend = g.def.pending(g.s)
     if (pend.players.length) g.act({ t: 'force' })
     else
@@ -341,8 +341,11 @@ async function autoplay(id: string, opts: Record<string, unknown>, players = P) 
 
 for (const meta of GAMES.filter((m) => !['roue', 'loup'].includes(m.id))) // loup: covered by test/loup.test.ts
   test(`${meta.name} always reaches the end (force/next only)`, async () => {
-    const s = await autoplay(meta.id, { rounds: 3 }, P.slice(0, Math.max(meta.min, 3)))
-    assert.ok(Object.values(s.scores).every((n) => Number.isFinite(n)))
+    for (const n of [Math.max(meta.min, 3), 12, 30]) {
+      const crowd = Array.from({ length: n }, (_, i) => ({ id: i ? `p${i}` : 'a', name: `Joueur ${i}`, color: i % 12 }))
+      const s = await autoplay(meta.id, { rounds: 3 }, crowd)
+      assert.ok(Object.values(s.scores).every((x) => Number.isFinite(x)))
+    }
   })
 
 test('Le Marathon: no game twice in a row', async () => {

@@ -157,8 +157,15 @@ export function useOnlineSession(code: string) {
     s.on('room', onRoom)
     s.on('connect', onConnect)
     s.on('kicked', onKicked)
+    // Back from a locked screen, the socket often looks alive but is dead: check now instead of showing an old state.
+    const onVisible = async () => {
+      if (document.visibilityState !== 'visible' || !s.connected) return
+      await s.timeout(3000).emitWithAck('join', { code, token: load<string | undefined>(K.token(code), undefined) }).catch(() => s.disconnect().connect())
+    }
+    document.addEventListener('visibilitychange', onVisible)
     if (s.connected) join()
     return () => {
+      document.removeEventListener('visibilitychange', onVisible)
       s.off('room', onRoom)
       s.off('connect', onConnect)
       s.off('kicked', onKicked)
