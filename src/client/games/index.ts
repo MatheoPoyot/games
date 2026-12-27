@@ -16,5 +16,6 @@ export const UIS: Record<string, LazyExoticComponent<ComponentType<GameProps<any
   telepathie: lazy(() => import('./telepathie')),
   bombe: lazy(() => import('./bombe')),
   petitbac: lazy(() => import('./petitbac')),
+  intrus: lazy(() => import('./intrus')),
   loup: lazy(() => import('./loup')),
 }

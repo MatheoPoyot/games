@@ -31,15 +31,15 @@ export function PassPhone({ p, onReady, hint }: { p: Player; onReady(): void; hi
 }
 
 /** Single phone: after secret inputs, put the phone in the middle before showing results. */
-export function RevealGate({ onReady }: { onReady(): void }) {
+export function RevealGate({ onReady, title = 'Tout le monde a répondu', label = 'Révéler' }: { onReady(): void; title?: string; label?: string }) {
   return (
     <Screen className="items-center justify-center text-center">
       <Check className="size-14 text-success" aria-hidden />
-      <p className="font-display text-3xl font-black">Tout le monde a répondu</p>
+      <p className="font-display text-3xl font-black">{title}</p>
       <p className="text-muted-foreground">Pose le téléphone au milieu de la table.</p>
       <BottomBar>
         <Button size="xl" onClick={onReady}>
-          Révéler
+          {label}
         </Button>
       </BottomBar>
     </Screen>

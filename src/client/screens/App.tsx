@@ -67,7 +67,10 @@ function Dashboard({ pages, onProfile }: { pages: Pages; onProfile(): void }) {
       {/* the side column scrolls on its own; padding keeps focus rings and borders from being clipped */}
       <aside className="-m-2 flex min-h-0 flex-col gap-6 overflow-y-auto p-2 [scrollbar-width:thin] [&_h1]:text-2xl">
         <div className="flex items-center justify-between">
-          <span className="font-display text-2xl font-black text-primary">Games</span>
+          <span className="flex items-center gap-3 font-display text-2xl font-black text-primary">
+            <img src="/icon.svg" alt="" className="size-11" />
+            Games
+          </span>
           <span className="flex items-center gap-2">
             <button onClick={onProfile} aria-label="Modifier mon profil" className="rounded-full transition-transform hover:scale-105 active:scale-95">
               <Avatar p={{ ...profile, name: profile.name.trim() || '?' }} size={48} />

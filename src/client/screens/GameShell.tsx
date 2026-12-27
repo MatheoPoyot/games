@@ -147,6 +147,7 @@ function Shell({ session }: { session: Session }) {
   if (local && last.current.gate === s.step)
     return (
       <RevealGate
+        {...(g.id === 'intrus' && { title: 'Chacun a vu son mot', label: 'Commencer' })}
         onReady={() => {
           last.current.gate = null
           rerender()

@@ -11,7 +11,7 @@ En ligne sur [games.matheopoyot.fr](https://games.matheopoyot.fr).
 - **Aucun secret ne fuit.** Le serveur n’envoie à chaque joueur que ce qu’il a le droit de voir (`redact` : réponses cachées, rôle secret, question du juge).
 - **Temps réel robuste.** Socket.IO, reconnexion par jeton après une mise en veille, parties sauvegardées dans PostgreSQL et restaurées après un redémarrage, minuteries secrètes déclenchées côté serveur (La Bombe).
 - **Sécurité.** Audit puis durcissement : limites par adresse IP, validation de toutes les entrées, CSP et en-têtes de sécurité, photos de profil vérifiées.
-- **Contenu.** Environ 2 700 questions écrites pour l’occasion, tirées sans répétition dans la soirée, avec des packs perso partageables par code.
+- **Contenu.** Environ 3 900 questions et mots écrites pour l’occasion, tirées sans répétition dans la soirée, avec des packs perso partageables par code.
 - **Illustrations 3D maison.** Objets et cartes du Loup-Garou modélisés et rendus par script dans Blender ([`assets/tiles/tiles.py`](assets/tiles/tiles.py), [`assets/loup/cards.py`](assets/loup/cards.py)).
 - **Interface mobile first, et ordinateur.** Sur téléphone : onglets, carrousel animé avec Motion, onglet Jouer conçu pour tenir sur un écran sans défiler. Sur ordinateur : un tableau de bord sur un seul écran, et un « mode TV » qui agrandit les parties pour un écran partagé. Thèmes clair et sombre automatiques.
 - **69 tests** (`node --test`) : un scénario par jeu, un bot qui vérifie qu’aucune partie ne peut rester bloquée, des tests de sécurité et des parties en ligne de bout en bout.
@@ -19,7 +19,7 @@ En ligne sur [games.matheopoyot.fr](https://games.matheopoyot.fr).
 ![Les illustrations 3D, une par jeu](docs/illustrations.png)
 
 ## Les jeux
-15 jeux d’ambiance pour jouer entre potes, **sans alcool** (on compte des points, avec un classement sur toute la soirée). Deux façons de jouer :
+16 jeux d’ambiance pour jouer entre potes, **sans alcool** (on compte des points, avec un classement sur toute la soirée). Deux façons de jouer :
 
 - **Un seul téléphone** : on se le passe. Un écran « Passe le téléphone à… » cache les réponses secrètes, et l’app fonctionne hors ligne une fois chargée.
 - **Chacun son téléphone** : l’hôte crée une salle, les autres la rejoignent avec un code à 4 lettres, un QR code ou un lien. Un joueur qui se reconnecte (écran en veille, réseau qui coupe) retrouve sa place, et une partie en cours survit à un redémarrage du serveur.
@@ -40,6 +40,7 @@ En ligne sur [games.matheopoyot.fr](https://games.matheopoyot.fr).
 | Télépathie | Écris la même chose que les autres | 3+ |
 | La Bombe | Dis un mot contenant la syllabe et passe la bombe avant qu’elle explose (mèche secrète, tic-tac) | 2+ |
 | Le Petit Bac | Une lettre, des catégories ; en ligne, le premier qui a tout rempli crie « Stop ! » | 2+ |
+| L’Intrus | Un mot commun, un intrus qui a un mot proche, des indices et un vote (plus de 1 200 paires de mots) | 3+ |
 | Loup-Garou | 22 rôles en cartes 3D animées, narrateur automatique (voix) ou meneur humain, un seul téléphone possible | 4 à 30 |
 
 Les questions déjà tirées ne reviennent pas avant que le paquet soit épuisé. Le bouton « Questions épicées » ajoute des questions plus gênantes, jamais explicites. Les **packs perso** (page « Mes questions perso ») ajoutent tes propres questions et se partagent avec un code de 6 caractères.

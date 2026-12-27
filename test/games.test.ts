@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { apply, fill, GameError, normalize, redact } from '../src/shared/engine.ts'
+import { counts, sameWord } from '../src/shared/games/intrus.ts'
 import { loadGame } from '../src/shared/games/index.ts'
 import { GAMES } from '../src/shared/games/meta.ts'
 import { spinIndex } from '../src/shared/games/roue.ts'
@@ -217,6 +218,86 @@ test('Le Petit Bac: unique 2, shared 1, wrong letter and refused 0', async () =>
   assert.equal(g.s.scores.b, 3)
   assert.equal(g.s.scores.c, 0)
   assert.equal(g.s.scores.d, 1)
+})
+
+test('L’Intrus: secrets, clues, vote, tie and wins', async () => {
+  const five: Player[] = [...P, { id: 'e', name: 'Eve', color: 4 }]
+  const g = await play('intrus', { rounds: 2, indices: 'ecrit' }, five)
+  const by = (r: string): string[] => five.map((p) => p.id).filter((id) => g.s.hidden.roles[id] === r)
+  assert.deepEqual([by('civil').length, by('intrus').length, by('sansmot').length], [3, 1, 1])
+  let [odd] = by('intrus')
+  let [blank] = by('sansmot')
+  assert.notEqual(g.s.alive[0], blank, 'the player without a word never opens')
+  const seen = redact(g.s, odd) as any
+  assert.deepEqual(Object.keys(seen.private), [odd])
+  assert.ok(!JSON.stringify(seen).includes('"roles":{'), 'roles stay secret')
+  assert.ok(!JSON.stringify(seen).includes(g.s.hidden.words.civil) && !JSON.stringify(seen).includes('sansmot'))
+  for (const p of five) g.act({ t: 'seen' }, p.id)
+
+  const first = g.s.alive[0]
+  assert.throws(() => g.act({ t: 'clue', text: 'indice' }, g.s.alive[1]), /ton tour/)
+  assert.throws(() => g.act({ t: 'clue', text: `un ${g.s.private[first].word} !` }, first), /ton mot/)
+  g.act({ t: 'clue', text: 'indice 0' }, first)
+  assert.throws(() => g.act({ t: 'clue', text: 'Indice 0' }, g.s.alive[1]), /déjà/)
+  g.s.alive.slice(1).forEach((id: string, i: number) => g.act({ t: 'clue', text: `indice ${i + 1}` }, id))
+  assert.equal(g.s.phase, 'vote')
+
+  // 2-2-1: revote between the two tied players only
+  const [c1, c2, c3] = by('civil')
+  assert.throws(() => g.act({ t: 'vote', vote: c1 }, c1), GameError)
+  assert.throws(() => g.act({ t: 'eject', pid: c1 }, c1), GameError)
+  for (const [w, v] of [[c1, blank], [c2, blank], [c3, odd], [blank, odd], [odd, c1]]) g.act({ t: 'vote', vote: v }, w)
+  assert.deepEqual([...g.s.runoff].sort(), [odd, blank].sort())
+  assert.throws(() => g.act({ t: 'vote', vote: c2 }, c1), GameError)
+  for (const id of [c1, c2, c3, odd]) g.act({ t: 'vote', vote: blank }, id)
+  g.act({ t: 'vote', vote: odd }, blank)
+  assert.equal(g.s.phase, 'guess')
+  assert.throws(() => g.act({ t: 'guess', text: 'x' }, c1), GameError)
+  g.act({ t: 'guess', text: 'zzz' }, blank)
+  assert.equal(g.s.phase, 'out')
+  assert.equal(g.s.words, null, 'the word stays secret after a wrong guess')
+  g.act({ t: 'next' })
+  assert.throws(() => g.act({ t: 'clue', text: 'fantôme' }, blank), GameError)
+  while (g.s.phase === 'clue') g.act({ t: 'force' })
+  for (const id of [c1, c2, c3]) g.act({ t: 'vote', vote: odd }, id)
+  g.act({ t: 'vote', vote: c1 }, odd)
+  assert.equal(g.s.winner, 'civil')
+  assert.deepEqual([c1, odd, blank].map((id) => g.s.scores[id]), [2, 0, 0])
+
+  // round 2: the blank finds the word
+  g.act({ t: 'next' })
+  ;[odd] = by('intrus')
+  ;[blank] = by('sansmot')
+  g.act({ t: 'force' })
+  while (g.s.phase === 'clue') g.act({ t: 'force' })
+  for (const id of g.s.alive.filter((x: string) => x !== blank)) g.act({ t: 'vote', vote: blank }, id)
+  g.act({ t: 'vote', vote: odd }, blank)
+  const before = g.s.scores[blank]
+  g.act({ t: 'guess', text: g.s.hidden.words.civil.toUpperCase() }, blank)
+  assert.equal(g.s.winner, 'sansmot')
+  assert.equal(g.s.scores[blank], before + 5)
+})
+
+test('L’Intrus on one phone: the table points, last civilian means the infiltrators win', async () => {
+  const g = await play('intrus', { rounds: 1, local: true, indices: 'ecrit' }, P.slice(0, 3))
+  assert.equal(g.s.written, false)
+  g.act({ t: 'force' })
+  g.act({ t: 'next' })
+  const [odd] = Object.keys(g.s.hidden.roles).filter((id) => g.s.hidden.roles[id] === 'intrus')
+  g.act({ t: 'eject', pid: P.find((p) => p.id !== odd)!.id })
+  assert.equal(g.s.winner, 'intrus')
+  assert.equal(g.s.scores[odd], 4)
+})
+
+test('L’Intrus: civilians keep the majority at any table size, typos are forgiven', () => {
+  for (let n = 3; n <= 30; n++)
+    for (const want of [0, 1, 2, 3])
+      for (const sansmot of [true, false]) {
+        const c = counts(n, want, sansmot)
+        assert.ok(c.intrus >= 1 && c.intrus + c.blanks < n - c.intrus - c.blanks, `${n}/${want}/${sansmot}`)
+      }
+  assert.ok(sameWord('les fraises', 'Fraise') && sameWord('framboize', 'Framboise') && sameWord('Hot dog', 'Hot-dog'))
+  assert.ok(!sameWord('poire', 'Pomme') && !sameWord('chat', 'Rat') && !sameWord('!', '?'))
 })
 
 test('La Roue: weighted spin and validation', async () => {

@@ -17,6 +17,7 @@ const loaders: Record<string, () => Promise<{ default: GameDef }>> = {
   telepathie: () => import('./telepathie.ts'),
   bombe: () => import('./bombe.ts'),
   petitbac: () => import('./petitbac.ts'),
+  intrus: () => import('./intrus.ts'),
   loup: () => import('./loup.ts'),
 }
 

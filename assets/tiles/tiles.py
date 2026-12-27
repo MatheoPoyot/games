@@ -493,6 +493,21 @@ def petitbac(col):
     group(col, parts, rot=(math.radians(18), 0, FACE_Z - math.radians(10)))
 
 
+def intrus(col):
+    """L'Intrus: three glossy pawns, the red one in front hides behind dark glasses."""
+    def pawn(x, y, m):
+        body = smooth(prim(col, 'cone', radius1=0.52, radius2=0.2, depth=1.3, vertices=64, location=(x, y, 0.75)))
+        body.data.materials.append(m)
+        return [cyl(col, 0.62, 0.22, (x, y, 0.08), m=m), ring(col, 0.56, 0.1, (x, y, 0.2), m=m), body,
+                ring(col, 0.24, 0.09, (x, y, 1.36), m=m), sph(col, 0.46, (x, y, 1.78), m)]
+    white, red, black = mat('pwhite', '#f4f6fb'), mat('pred', '#ff2d46'), mat('pglass', '#14141a', rough=0.08)
+    parts = pawn(-0.95, 0.55, white) + pawn(0.95, 0.55, white) + pawn(0, -0.55, red)
+    for x in (-0.19, 0.19):
+        parts.append(sph(col, 0.17, (x, -0.97, 1.82), black, scale=(1.0, 0.4, 0.8)))
+    parts.append(box(col, (0.86, 0.06, 0.06), (0, -0.96, 1.89), m=black, bevel=0.02))
+    group(col, parts)
+
+
 def moon_mat():
     """Pale glowing moon whose darker 'seas' come from a noise texture (no bumps)."""
     m = mat('moon', '#ffe9a8', rough=0.4, emit=1.0)
@@ -521,7 +536,7 @@ def loup(col):
 OBJECTS = {
     'pilepoil': d20, 'bombe': bombe, 'proces': proces, 'marathon': marathon, 'quitte': quitte, 'classement': classement,
     'roue': roue, 'pitch': pitch, 'jauge': jauge, 'copain': copain, 'compte': compte, 'miroir': miroir,
-    'telepathie': telepathie, 'petitbac': petitbac, 'loup': loup,
+    'telepathie': telepathie, 'petitbac': petitbac, 'intrus': intrus, 'loup': loup,
 }
 
 

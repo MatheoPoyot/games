@@ -3,7 +3,20 @@
   "short_name": "Games",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0F0F23",
-  "theme_color": "#0F0F23",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "background_color": "#cbe4f2",
+  "theme_color": "#cbe4f2",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

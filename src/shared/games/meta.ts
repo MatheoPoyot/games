@@ -322,6 +322,42 @@ export const GAMES: GameMeta[] = [
     marathon: true,
   },
   {
+    id: 'intrus',
+    name: 'L’Intrus',
+    tagline: 'Tout le monde a le même mot, sauf un : trouvez qui, sans trop en dire',
+    color: '#94A3B8',
+    icon: 'HatGlasses',
+    min: 3,
+    rules: [
+      'Chacun découvre son mot en secret. L’intrus a un mot proche… mais il ne sait pas qu’il est l’intrus !',
+      'À tour de rôle, donnez un indice sur votre mot, sans le dire. Trop précis, tu aides l’intrus ; trop vague, tu deviens suspect.',
+      'Débattez, puis votez pour éliminer un joueur : son rôle est révélé, pas son mot.',
+      'À partir de 5 joueurs, un sans-mot peut se glisser dans la partie : éliminé, il gagne s’il devine le mot des civils.',
+      'Tous les infiltrés dehors : +2 pour chaque civil. S’il ne reste qu’un civil : +4 pour chaque infiltré encore en jeu. Mot deviné par le sans-mot : +5.',
+    ],
+    options: [
+      rounds([1, 3, 5, 8], 3),
+      {
+        key: 'intrus',
+        label: 'Intrus',
+        type: 'choice',
+        choices: [{ value: 0, label: 'Auto' }, ...[1, 2, 3].map((v) => ({ value: v, label: String(v) }))],
+        default: 0,
+      },
+      { key: 'sansmot', label: 'Sans-mot', type: 'toggle', default: true, hint: 'Un joueur sans aucun mot, à partir de 5 joueurs' },
+      {
+        key: 'indices',
+        label: 'Indices (en ligne)',
+        type: 'choice',
+        choices: [
+          { value: 'oral', label: 'À l’oral' },
+          { value: 'ecrit', label: 'Écrits' },
+        ],
+        default: 'oral',
+      },
+    ],
+  },
+  {
     id: 'loup',
     name: 'Loup-Garou',
     tagline: 'Chaque nuit, les loups dévorent un villageois : démasquez-les avant qu’il soit trop tard',

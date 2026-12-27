@@ -152,7 +152,7 @@ export function Play({ session, count, salon, note }: { session: Session; count:
       </p>
       </div>
 
-      <div className="-mx-4 flex shrink-0 gap-4 overflow-x-auto px-5 pt-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-3 lg:content-center xl:grid-cols-4 lg:overflow-x-visible lg:overflow-y-auto lg:px-2 lg:pt-8 lg:pb-6 2xl:grid-cols-5" role="tablist" aria-label="Choisir un jeu">
+      <div className="-mx-4 flex shrink-0 gap-4 overflow-x-auto px-5 pt-5 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-3 lg:content-center-safe xl:grid-cols-4 lg:overflow-x-visible lg:overflow-y-auto lg:px-2 lg:pt-8 lg:pb-6 2xl:grid-cols-5 min-[112rem]:grid-cols-6" role="tablist" aria-label="Choisir un jeu">
         {GAMES.map((x, n) => (
           <motion.button
             key={x.id}
@@ -165,11 +165,11 @@ export function Play({ session, count, salon, note }: { session: Session; count:
             whileHover={wide ? { y: n === i ? -8 : -3 } : undefined}
             animate={{ scale: n === i ? (wide ? 1.06 : 1.18) : 1, y: n === i ? -6 : 0 }}
             transition={spring}
-            className="relative flex size-20 shrink-0 items-center justify-center rounded-2xl p-1.5 lg:aspect-[4/5] lg:size-auto lg:flex-col lg:gap-1 lg:rounded-3xl lg:p-3"
+            className="relative flex size-20 shrink-0 items-center justify-center rounded-2xl p-1.5 lg:aspect-square lg:min-h-0 xl:aspect-[4/5] lg:size-auto lg:flex-col lg:gap-1 lg:rounded-3xl lg:p-3"
             style={{ background: bg(x.color), color: INK }}
           >
             <GameArt meta={x} className="size-full min-h-0 object-contain" iconClass="size-9" />
-            <span className="hidden w-full text-center font-display text-[13px] leading-tight font-semibold text-balance xl:line-clamp-2">{x.name}</span>
+            <span className="hidden w-full shrink-0 text-center font-display text-[13px] leading-tight font-semibold text-balance xl:line-clamp-2">{x.name}</span>
           </motion.button>
         ))}
       </div>

@@ -4,6 +4,7 @@ import bombe from '../src/shared/content/bombe.ts'
 import classement from '../src/shared/content/classement.ts'
 import compte from '../src/shared/content/compte.ts'
 import copain from '../src/shared/content/copain.ts'
+import intrus from '../src/shared/content/intrus.ts'
 import jauge from '../src/shared/content/jauge.ts'
 import miroir from '../src/shared/content/miroir.ts'
 import petitbac from '../src/shared/content/petitbac.ts'
@@ -12,6 +13,7 @@ import { constraints, pitches, titles } from '../src/shared/content/pitch.ts'
 import proces from '../src/shared/content/proces.ts'
 import quitte from '../src/shared/content/quitte.ts'
 import telepathie from '../src/shared/content/telepathie.ts'
+import { normalize } from '../src/shared/engine.ts'
 import { TRIVIA_CATS } from '../src/shared/games/meta.ts'
 
 function unique(name: string, list: string[], min: number) {
@@ -60,4 +62,12 @@ test('La Bombe and Le Petit Bac', () => {
   unique('bombe', bombe, 120)
   for (const c of bombe) assert.match(c, /^[A-Z]+:[dmf]{1,3}$/, c)
   unique('petitbac', petitbac, 40)
+})
+
+test('L’Intrus: well-formed pairs, never the same one twice (even reversed)', () => {
+  for (const p of intrus) {
+    const w = p.split('|')
+    assert.ok(w.length === 2 && w.every((x) => x && x.trim() === x) && normalize(w[0]) !== normalize(w[1]), p)
+  }
+  unique('intrus', intrus.map((p) => p.split('|').map(normalize).sort().join('|')), 1200)
 })
